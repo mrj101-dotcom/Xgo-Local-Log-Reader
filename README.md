@@ -59,3 +59,10 @@ A local-only log reader. Paste a log or upload a log file from **your own system
 - **v11–v20** — More patterns: brute-force burst (5+ failed logins from one IP), directory traversal (`../`), port scan pattern, user-agent probing, rate-limit (429), each with plain-word explanations; per-IP detail on click; per-hour CSS bar chart.
 - **v2–v10** — Search box filtering matching lines plus IP search; severity filter (All/High/Medium/Low); dark mode toggle (saved locally); copy summary to clipboard; print stylesheet; Ctrl/Cmd+Enter to analyse; line-count / file-size guard with a clear message for very large pastes (analysed in chunks, no freeze).
 - **v1.0 (13 Dec 2026)** — First release. Local-only log reader, sample log, exports.
+
+---
+© 2026 Joel Garland / Xgo — All rights reserved. Do not copy, redistribute or use commercially without permission.
+
+## Contribute
+
+Want to help add to this project? See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions are welcome via pull request and are licensed to Joel Garland / Xgo — see CONTRIBUTING.md for details.

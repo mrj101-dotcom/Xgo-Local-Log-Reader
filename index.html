@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- © 2026 Joel Garland / Xgo — All rights reserved. Do not copy, redistribute or use commercially without permission. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -712,7 +713,8 @@ function exportHtml(){if(!lastResult)return;var r=lastResult;
   +"<h2>Patterns</h2>\n<table><tr><th>Pattern</th><th>What it looks for</th><th>Matches</th><th>Level</th></tr>"+rows+"</table>\n"
   +"<h2>Top IPs</h2>\n<table><tr><th>IP</th><th>Times seen</th><th>Note</th></tr>"+ipRows+"</table>\n"
   +"<h2>Matching lines</h2>\n<pre>"+esc(r.matches.join("\n"))+"</pre>\n"
-  +"<p>Xgo Local Log Reader v"+VERSION+" — demo only, local only.</p>\n</body>\n</html>";
+  +"<p>Xgo Local Log Reader v"+VERSION+" — demo only, local only.</p>\n<footer class="xgo-copyright" style="text-align:center;font-size:12px;opacity:.7;padding:12px;">© 2026 Joel Garland / Xgo — All rights reserved. Do not copy, redistribute or use commercially without permission.</footer>
+</body>\n</html>";
  download("xgo-local-log-reader-report-v"+VERSION+".html",html,"text/html");
  el["export-note"].textContent="Full report exported locally — nothing sent anywhere.";
 }
