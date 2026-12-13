@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Xgo Local Log Reader v100.0 — read your own log files in your browser only. Nothing sent anywhere. Demo data only.">
+<title>Xgo Local Log Reader v100.0 — Demo</title>
+<style>
+/* Spacing scale (v91–v100): one scale for the whole page */
+:root{
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+ --bg:#f4f6f8;--surface:#fff;--surface2:#f8fafc;--ink:#16202b;--muted:#5b6b7a;
+ --line:#dbe2e8;--navy:#0f2040;--accent:#0b6e4f;--accent2:#b7791f;--danger:#b42318;
+ --pre-bg:#0f2040;--pre-ink:#dbeafe;--radius:12px;--pad:16px;
+}
+[data-theme="dark"]{
+ --bg:#0d1420;--surface:#16202f;--surface2:#1c2a3d;--ink:#e6edf3;--muted:#9fb0c0;
+ --line:#2c3d52;--navy:#0a1526;--accent:#34c98a;--accent2:#e0a63c;--danger:#ff8a7a;
+ --pre-bg:#0a1526;--pre-ink:#c7d8ee;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+header{background:var(--navy);color:#fff;padding:var(--s3) 0;position:sticky;top:0;z-index:10}
+.wrap{max-width:1080px;margin:0 auto;padding:0 var(--s4)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;letter-spacing:.4px}.brand span{color:#7fe0a8}
+.badge{display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700}
+.hero{background:var(--navy);color:#fff;padding:var(--s6) 0 28px}
+.hero h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+.hero p{color:#cbd5e1;max-width:720px;margin:0 0 var(--s4)}
+.btn{display:inline-block;border:0;border-radius:9px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;min-height:44px;background:var(--accent);color:#fff;text-decoration:none}
+.btn.ghost{background:var(--surface);color:var(--navy);border:1px solid var(--line)}
+.btn.warn{background:var(--surface);color:var(--danger);border:1px solid #f1b0aa}
+.btn.small{padding:8px 12px;min-height:36px;font-size:13px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+main{padding:var(--s5) 0 64px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:var(--pad);margin-bottom:var(--s4)}
+.card h2{margin:0 0 var(--s2);font-size:20px}.card h3{margin:0 0 6px;font-size:17px}
+.muted{color:var(--muted)} .small{font-size:13px}
+textarea{width:100%;min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;padding:12px;border:1px solid var(--line);border-radius:9px;resize:vertical;background:var(--surface);color:var(--ink)}
+input[type=file]{margin:10px 0}
+input[type=text],input[type=search],select{font-size:14px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink)}
+label{font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:var(--s3)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--s3)}
+.stat{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:14px}
+.stat b{display:block;font-size:28px;line-height:1.1}.stat span{color:var(--muted);font-size:13px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+.p-high{background:#fee4e2;color:#b42318}.p-med{background:#fef3c7;color:#92400e}.p-low{background:#dcfce7;color:#166534}
+[data-theme="dark"] .p-high{background:#5b1a15;color:#ffc4bd}
+[data-theme="dark"] .p-med{background:#5a4310;color:#ffe1a1}
+[data-theme="dark"] .p-low{background:#123f22;color:#a7e8bd}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--pre-bg);color:var(--pre-ink);padding:14px;border-radius:10px;font-size:13px;max-height:260px;overflow:auto}
+.notice{background:#fffbeb;border:1px solid #f59e0b;border-radius:10px;padding:12px 14px;margin-bottom:var(--s4);color:#3d2c00}
+[data-theme="dark"] .notice{background:#3a2f10;color:#ffe9b0;border-color:#b7791f}
+.verdict{display:flex;gap:var(--s4);align-items:flex-start;flex-wrap:wrap}
+.verdict-label{font-size:26px;font-weight:800;padding:var(--s2) var(--s4);border-radius:10px}
+.v-low{background:#dcfce7;color:#166534}.v-guarded{background:#dbeafe;color:#1e40af}
+.v-elevated{background:#fef3c7;color:#92400e}.v-high{background:#fee4e2;color:#b42318}
+[data-theme="dark"] .v-low{background:#123f22;color:#a7e8bd}
+[data-theme="dark"] .v-guarded{background:#17294d;color:#bcd3ff}
+[data-theme="dark"] .v-elevated{background:#5a4310;color:#ffe1a1}
+[data-theme="dark"] .v-high{background:#5b1a15;color:#ffc4bd}
+.chart{display:flex;flex-direction:column;gap:6px;margin-top:var(--s3)}
+.chart-row{display:grid;grid-template-columns:52px 1fr 44px;gap:var(--s2);align-items:center;font-size:13px}
+.chart-bar{height:18px;border-radius:5px;background:var(--accent);min-width:2px}
+.chart-bar.err{background:var(--danger)}
+.ip-btn{background:none;border:0;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--navy);color:#fff;padding:10px 14px;z-index:100;border-radius:0 0 9px 0}
+.skip-link:focus{left:0}
+footer{color:var(--muted);font-size:13px;padding:var(--s5) 0 40px}
+:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+@media(max-width:640px){
+ .hero h1{font-size:26px}
+ table{font-size:13px}
+ .card{padding:12px}
+ .stats{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+ .chart-row{grid-template-columns:44px 1fr 36px}
+}
+/* Reduced motion (v31–v40) */
+@media (prefers-reduced-motion: reduce){
+ *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+/* Print stylesheet (v2–v10): results print cleanly, controls stay home */
+@media print{
+ body{background:#fff;color:#000}
+ header,.hero,.notice,#input-card,#saved-card,#about-card,.btn,.row .btn{display:none!important}
+ .card{border:1px solid #999;break-inside:avoid}
+ pre{background:#fff;color:#000;border:1px solid #999;max-height:none}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#results-heading">Skip to results</a>
+<header><div class="wrap head">
+<div class="brand">XGO <span>LOCAL LOG READER</span></div>
+<div class="row" style="margin-top:0">
+<span class="badge">DEMO DATA ONLY — LOCAL ONLY</span>
+<button class="btn ghost small" id="btn-theme" type="button" aria-pressed="false">Dark mode</button>
+</div>
+</div></header>
+<section class="hero"><div class="wrap">
+<h1>Read your own logs, in your browser only.</h1>
+<p>Paste a log or upload a log file from <strong>your own system only</strong>. It is analysed entirely in this page — nothing is sent anywhere, nothing leaves your computer, no network connection is made.</p>
+<p><button class="btn" id="btn-sample" type="button">Load sample log</button> <button class="btn ghost" id="btn-sample-b" type="button">Load larger sample log (60 lines)</button> <button class="btn ghost" id="btn-analyse" type="button">Analyse log</button> <button class="btn ghost" id="btn-clear" type="button">Clear</button></p>
+<p class="small" style="color:#cbd5e1">Session time: <span id="session-timer">00:00:00</span> &nbsp;·&nbsp; <span id="opened-note">Opened locally — no network connection was made.</span></p>
+</div></section>
+<main><div class="wrap">
+<div class="notice"><strong>Only your own logs.</strong> Never paste or upload anyone else's logs, traffic, or personal information. This tool does not monitor, scan, block, or connect to any network or person. It only reads the text you give it, in this browser.</div>
+
+<section class="card" id="input-card" aria-label="Log input">
+<h2>1. Your log</h2>
+<p class="muted">Paste log text below, or choose a file. The file is read with your browser's FileReader only — it is never uploaded. Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (or <kbd>Cmd</kbd>+<kbd>Enter</kbd> on Mac) while typing to analyse.</p>
+<textarea id="log-input" aria-label="Log text to analyse" placeholder="Paste your log here, or load the sample log…"></textarea>
+<div class="row">
+<label for="file-input"><strong>Or upload a log file:</strong></label>
+<input type="file" id="file-input" accept=".log,.txt,.csv,.json,.jsonl,text/plain">
+<span class="small muted" id="file-name" role="status"></span>
+</div>
+<div class="row">
+<button class="btn" id="btn-analyse2" type="button">Analyse log</button>
+<button class="btn ghost" id="btn-sample2" type="button">Load sample log</button>
+<button class="btn ghost" id="btn-sample-b2" type="button">Load larger sample log (60 lines)</button>
+<button class="btn warn" id="btn-reset" type="button">Clear / reset</button>
+</div>
+<p class="small muted" id="input-status" role="status">No log loaded yet.</p>
+<p class="small muted" id="format-note" role="status"></p>
+<p class="small muted" id="guard-note" role="status"></p>
+</section>
+
+<section class="card" id="verdict-card" aria-label="Verdict summary" hidden>
+<h2>2. Verdict</h2>
+<p class="muted">An overall label worked out from the pattern counts in the log you supplied. It is a demo summary only — not security advice, and a pattern match is not proof of an attack.</p>
+<div class="verdict">
+<span class="verdict-label" id="verdict-label">—</span>
+<div>
+<p id="verdict-reasons" style="margin:0 0 8px"></p>
+<h3>What to check next (demo guidance only)</h3>
+<ul id="verdict-checklist" style="margin:0"></ul>
+</div>
+</div>
+</section>
+
+<section class="card" aria-label="Results summary">
+<h2 id="results-heading" tabindex="-1">3. Results</h2>
+<p class="muted" id="results-note" aria-live="polite">Analyse a log to see counts, failed logins, errors and suspicious patterns here.</p>
+<div class="stats" id="stats" hidden>
+<div class="stat"><b id="st-total">0</b><span>Total lines</span></div>
+<div class="stat"><b id="st-errors">0</b><span>Errors</span></div>
+<div class="stat"><b id="st-warnings">0</b><span>Warnings</span></div>
+<div class="stat"><b id="st-failed">0</b><span>Failed logins</span></div>
+<div class="stat"><b id="st-ok">0</b><span>Successful logins</span></div>
+<div class="stat"><b id="st-susp">0</b><span>Suspicious lines</span></div>
+</div>
+<p class="small muted" id="duration-note" role="status" style="margin-top:12px"></p>
+<div class="row">
+<label for="search-input">Search matching lines:</label>
+<input type="search" id="search-input" placeholder="Type to filter lines…" aria-label="Search matching lines">
+<label for="severity-filter">Severity:</label>
+<select id="severity-filter" aria-label="Filter patterns by severity">
+<option value="All">All severities</option>
+<option value="High">High only</option>
+<option value="Medium">Medium only</option>
+<option value="Low">Low only</option>
+</select>
+</div>
+<div class="row" style="margin-top:14px">
+<button class="btn" id="btn-export-txt" type="button" disabled>Export results (.txt)</button>
+<button class="btn ghost" id="btn-export-csv" type="button" disabled>Export results (.csv)</button>
+<button class="btn ghost" id="btn-export-matches" type="button" disabled>Export matching lines (.txt)</button>
+<button class="btn ghost" id="btn-export-html" type="button" disabled>Export full report (.html)</button>
+<button class="btn ghost" id="btn-export-patterns" type="button" disabled>Export patterns (.csv)</button>
+<button class="btn ghost" id="btn-copy-summary" type="button" disabled>Copy summary</button>
+<button class="btn ghost" id="btn-save" type="button" disabled>Save this analysis</button>
+<span class="small muted" id="export-note" role="status"></span>
+</div>
+</section>
+
+<section class="card" aria-label="Suspicious patterns">
+<h2>4. Suspicious patterns</h2>
+<p class="muted">Plain-word checks against the text you supplied. A match means the pattern appears in the log — it is not proof of an attack, and it touches nothing real.</p>
+<div class="table-wrap"><table><thead><tr><th>Pattern</th><th>What it looks for</th><th>Matches</th><th>Level</th></tr></thead>
+<tbody id="pattern-rows"><tr><td colspan="4" class="muted">No analysis yet.</td></tr></tbody></table></div>
+</section>
+
+<section class="card" aria-label="Top IP addresses">
+<h2>5. Top IP addresses in the log</h2>
+<p class="muted">Only addresses that appear in the text you supplied. The sample logs use reserved test ranges (TEST-NET) and private ranges only — never real addresses. Select an address to see its detail.</p>
+<div class="row" style="margin-top:0;margin-bottom:12px">
+<label for="ip-search">Search IPs:</label>
+<input type="search" id="ip-search" placeholder="e.g. 203.0.113…" aria-label="Search IP addresses">
+</div>
+<div class="table-wrap"><table><thead><tr><th>IP address</th><th>Times seen</th><th>Note</th></tr></thead>
+<tbody id="ip-rows"><tr><td colspan="3" class="muted">No analysis yet.</td></tr></tbody></table></div>
+<div id="ip-detail" aria-live="polite" style="margin-top:12px"></div>
+</section>
+
+<section class="card" aria-label="Timeline">
+<h2>6. Timeline by hour</h2>
+<p class="muted">Lines grouped by the hour in their timestamp, where a timestamp is present.</p>
+<div class="chart" id="hour-chart" aria-label="Bar chart of lines per hour"></div>
+<div class="table-wrap"><table><thead><tr><th>Hour</th><th>Lines</th><th>Errors</th></tr></thead>
+<tbody id="time-rows"><tr><td colspan="3" class="muted">No analysis yet.</td></tr></tbody></table></div>
+</section>
+
+<section class="card" aria-label="Matching lines">
+<h2>7. Matching lines</h2>
+<p class="muted">The first matching lines, so you can read them in context. Use the search box in section 3 to filter them. Nothing is changed or sent.</p>
+<pre id="matches" aria-label="Matching log lines">No analysis yet.</pre>
+</section>
+
+<section class="card" id="saved-card" aria-label="Saved analyses">
+<h2>8. Saved analyses</h2>
+<p class="muted">Saved analyses live in this browser only (localStorage) — nothing leaves your computer. Load one to view it again, delete it to remove it, or tick two and compare them. Sample and pasted/uploaded analyses are kept apart by their source label.</p>
+<p class="small muted" id="saved-summary" role="status">No saved analyses yet.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>Date</th><th>Source</th><th>Lines</th><th>Errors</th><th>Failed logins</th><th>Verdict</th><th></th></tr></thead>
+<tbody id="saved-rows"><tr><td colspan="8" class="muted">No saved analyses yet.</td></tr></tbody></table></div>
+<div class="row">
+<button class="btn ghost" id="btn-compare" type="button" disabled>Compare selected (2)</button>
+<span class="small muted" id="compare-note" role="status"></span>
+</div>
+<div id="compare-results" aria-live="polite" style="margin-top:12px"></div>
+</section>
+
+<section class="card" id="about-card" aria-label="About and limits">
+<h2>About &amp; honest limits</h2>
+<ul>
+<li><strong>Local only:</strong> analysis runs in your browser with JavaScript. No fetch, no XHR, no external resources, nothing sent anywhere.</li>
+<li><strong>Your logs only:</strong> only ever use logs from a system you own or are authorised to look after, with permission where required.</li>
+<li><strong>Demo / training tool only:</strong> not certified, not audited, not a security service, not military-grade, not contract-ready.</li>
+<li><strong>It does not monitor, scan, block or connect</strong> to any network, device or person. It only reads text you give it.</li>
+<li><strong>Sample logs:</strong> invented demo data only, TEST-NET and private IP ranges only.</li>
+<li><strong>A pattern match is not proof of an attack.</strong> It only means the pattern's text appears in the log you supplied.</li>
+</ul>
+<p class="small muted">Xgo Local Log Reader v100.0 — Demo data only — Local only — Suggested price US$19.</p>
+<p class="small muted" id="local-note">Opened locally — this page runs in your browser only, with no network connection.</p>
+</section>
+</div></main>
+<footer><div class="wrap"><span id="footer-stamp">Xgo Local Log Reader v100.0</span> — Demo data only. Local only. Nothing sent anywhere.</div></footer>
+<script>
+(function(){
+"use strict";
+var VERSION="100.0";
+var MAX_CHARS=5000000;      /* 5,000,000 characters of pasted text */
+var MAX_LINES=200000;       /* lines analysed in one run */
+var MAX_FILE_BYTES=10*1024*1024; /* 10 MB upload guard */
+var CHUNK=5000;             /* lines processed per chunk (v41–v50) */
+var STORE_KEY="xgoLogReader.saved.v1";
+var THEME_KEY="xgoLogReader.theme";
+
+var SAMPLE=[
+"2026-12-13 09:02:11 INFO demo-firewall Outbound connection to 203.0.113.10 allowed",
+"2026-12-13 09:04:37 INFO demo-endpoint New process started by demo user account",
+"2026-12-13 09:07:52 WARN demo-auth Failed login for user demo-user from 203.0.113.45",
+"2026-12-13 09:08:03 WARN demo-auth Failed login for user demo-user from 203.0.113.45",
+"2026-12-13 09:08:41 WARN demo-auth Failed login for user demo-user from 203.0.113.45",
+"2026-12-13 09:09:15 INFO demo-auth Successful login for user demo-user from 192.168.1.10",
+"2026-12-13 09:11:20 ERROR demo-cloud Demo storage bucket policy changed (training record)",
+"2026-12-13 09:14:02 ERROR demo-web GET /admin 404 from 198.51.100.23",
+"2026-12-13 09:15:44 WARN demo-web Suspicious request: ' OR '1'='1 from 198.51.100.23",
+"2026-12-13 09:18:30 INFO demo-firewall Outbound connection to 192.0.2.88 allowed",
+"2026-12-13 10:02:05 WARN demo-auth Failed login for user demo-admin from 203.0.113.45",
+"2026-12-13 10:03:19 ERROR demo-web GET /wp-login.php 500 from 198.51.100.23",
+"2026-12-13 10:05:51 INFO demo-endpoint Demo host marked contained in training record",
+"2026-12-13 10:07:12 WARN demo-web Suspicious request: <script>alert(1)<\/script> from 192.0.2.15",
+"2026-12-13 10:09:40 INFO demo-auth Successful login for user demo-admin from 192.168.1.10"
+].join("\n");
+
+var SAMPLE_B=[
+"2026-12-13 09:01:12 INFO demo-web GET /index 200 from 192.168.1.20",
+"2026-12-13 09:02:40 WARN demo-auth Failed login for user demo-user from 203.0.113.77",
+"2026-12-13 09:02:55 WARN demo-auth Failed login for user demo-user from 203.0.113.77",
+"2026-12-13 09:03:10 WARN demo-auth Failed login for user demo-admin from 203.0.113.77",
+"2026-12-13 09:03:26 WARN demo-auth Failed login for user demo-user from 203.0.113.77",
+"2026-12-13 09:03:41 WARN demo-auth Failed login for user demo-admin from 203.0.113.77",
+"2026-12-13 09:04:02 WARN demo-auth Failed login for user demo-user from 203.0.113.77",
+"2026-12-13 09:05:18 INFO demo-auth Successful login for user demo-user from 192.168.1.20",
+"2026-12-13 09:06:33 ERROR demo-web GET /../../etc/passwd 400 from 198.51.100.41",
+"2026-12-13 09:07:49 WARN demo-web GET /..%2f..%2fconfig 404 from 198.51.100.41",
+"2026-12-13 10:01:05 INFO demo-firewall Outbound connection to 203.0.113.10 allowed",
+"2026-12-13 10:02:14 WARN demo-web Rate limit: 429 Too Many Requests from 192.0.2.60",
+"2026-12-13 10:02:31 WARN demo-web Rate limit: 429 Too Many Requests from 192.0.2.60",
+"2026-12-13 10:03:02 WARN demo-web Rate limit: 429 Too Many Requests from 192.0.2.60",
+"2026-12-13 10:04:47 ERROR demo-web GET /admin 500 from 198.51.100.23",
+"2026-12-13 10:05:12 WARN demo-web Suspicious request: ' OR '1'='1 from 198.51.100.23",
+"2026-12-13 10:06:28 WARN demo-web User-Agent: curl/7.88.1 probing /robots.txt from 192.0.2.60",
+"2026-12-13 10:07:03 WARN demo-web User-Agent: sqlmap/1.7 probing /login from 192.0.2.60",
+"2026-12-13 10:08:19 INFO demo-endpoint New process started by demo user account",
+"2026-12-13 10:09:55 WARN demo-firewall Port scan pattern: connections to ports 22, 80, 443, 3306 from 203.0.113.99",
+"2026-12-13 11:00:44 INFO demo-auth Successful login for user demo-admin from 192.168.1.10",
+"2026-12-13 11:02:10 WARN demo-auth Failed login for user demo-user from 203.0.113.45",
+"2026-12-13 11:03:37 ERROR demo-cloud Demo storage bucket policy changed (training record)",
+"2026-12-13 11:05:02 WARN demo-web GET /wp-login.php 404 from 198.51.100.23",
+"2026-12-13 11:06:18 WARN demo-web GET /wp-login.php 404 from 198.51.100.23",
+"2026-12-13 11:07:41 WARN demo-web Suspicious request: <script>alert(1)<\/script> from 192.0.2.15",
+"2026-12-13 11:09:09 INFO demo-firewall Outbound connection to 192.0.2.88 allowed",
+"2026-12-13 11:10:26 WARN demo-web GET /../../../etc/shadow 403 from 198.51.100.41",
+"2026-12-13 11:12:51 ERROR demo-web GET /checkout 500 from 10.0.0.5",
+"2026-12-13 11:14:08 INFO demo-endpoint Demo host marked contained in training record",
+"2026-12-13 12:01:33 WARN demo-web User-Agent: python-requests/2.31 probing /api/users from 192.0.2.60",
+"2026-12-13 12:03:19 WARN demo-auth Failed login for user demo-admin from 203.0.113.77",
+"2026-12-13 12:04:44 WARN demo-web Rate limit: 429 Too Many Requests from 192.0.2.60",
+"2026-12-13 12:06:02 ERROR demo-web GET /search?q=union select * from users 500 from 198.51.100.23",
+"2026-12-13 12:07:27 WARN demo-web GET /old-page 404 from 192.0.2.15",
+"2026-12-13 12:09:51 INFO demo-web GET /home 200 from 192.168.1.20",
+"2026-12-13 12:11:15 WARN demo-firewall Port scan pattern: connections to ports 21, 23, 25, 8080 from 203.0.113.99",
+"2026-12-13 12:13:40 WARN demo-auth Failed login for user demo-user from 203.0.113.45",
+"2026-12-13 12:15:08 INFO demo-auth Successful login for user demo-user from 10.0.0.5",
+"2026-12-13 12:17:22 WARN demo-web GET /admin 404 from 198.51.100.23",
+"2026-12-13 13:00:59 INFO demo-firewall Outbound connection to 203.0.113.10 allowed",
+"2026-12-13 13:02:26 WARN demo-auth Failed login for user demo-user from 203.0.113.77",
+"2026-12-13 13:03:52 ERROR demo-web GET /wp-admin 500 from 198.51.100.23",
+"2026-12-13 13:05:17 WARN demo-web Suspicious request: ' OR '1'='1 -- from 198.51.100.23",
+"2026-12-13 13:07:43 WARN demo-web GET /../../config 404 from 198.51.100.41",
+"2026-12-13 13:09:10 WARN demo-web User-Agent: nikto/2.5 probing / from 192.0.2.60",
+"2026-12-13 13:11:35 INFO demo-endpoint New process started by demo user account",
+"2026-12-13 13:13:02 WARN demo-web Rate limit: 429 Too Many Requests from 192.0.2.60",
+"2026-12-13 13:15:28 WARN demo-auth Failed login for user demo-admin from 203.0.113.45",
+"2026-12-13 13:17:54 INFO demo-auth Successful login for user demo-admin from 192.168.1.10",
+"2026-12-13 14:01:21 WARN demo-web GET /missing-page 404 from 192.0.2.15",
+"2026-12-13 14:03:47 ERROR demo-web GET /api/data 500 from 10.0.0.5",
+"2026-12-13 14:05:13 WARN demo-firewall Port scan pattern: connections to ports 53, 110, 143, 993 from 203.0.113.99",
+"2026-12-13 14:07:39 WARN demo-auth Failed login for user demo-user from 203.0.113.77",
+"2026-12-13 14:09:04 WARN demo-web Suspicious request: <script>document.cookie<\/script> from 192.0.2.15",
+"2026-12-13 14:11:30 INFO demo-firewall Outbound connection to 192.0.2.88 allowed",
+"2026-12-13 14:13:56 WARN demo-web GET /..%2f..%2fsecret 404 from 198.51.100.41",
+"2026-12-13 14:16:22 WARN demo-web Rate limit: 429 Too Many Requests from 192.0.2.60",
+"2026-12-13 14:18:48 INFO demo-auth Successful login for user demo-user from 192.168.1.20",
+"2026-12-13 14:20:15 INFO demo-endpoint Demo host marked contained in training record"
+].join("\n");
+
+/* Patterns: regex patterns plus one computed pattern (brute-force burst). */
+var PATTERNS=[
+ {name:"Failed login",re:/failed login/i,level:"Medium",desc:"A login attempt that did not succeed."},
+ {name:"SQL injection pattern",re:/' OR '1'='1|union select|drop table/i,level:"High",desc:"Text that looks like an SQL injection attempt — someone trying to trick a database query."},
+ {name:"Cross-site scripting pattern",re:/<script|javascript:/i,level:"High",desc:"Text that looks like a script injection attempt — code smuggled into a page."},
+ {name:"Repeated 404 / probing",re:/ 404 /i,level:"Medium",desc:"Pages that were not found — often probing in a demo log."},
+ {name:"Server error (500)",re:/ 500 /i,level:"Medium",desc:"A request that caused a server error."},
+ {name:"Port / login page probing",re:/wp-login| \/admin/i,level:"Low",desc:"Requests for login or admin pages."},
+ {name:"Brute-force burst",computed:"brute",level:"High",desc:"5 or more failed logins from one address — many guesses in a short log. Count is the number of addresses that reach 5+."},
+ {name:"Directory traversal",re:/\.\.\//,level:"High",desc:"A request containing ../ — trying to climb out of the folder it should stay in."},
+ {name:"Port scan pattern",re:/port scan|nmap|masscan/i,level:"High",desc:"Text about scanning many ports, or a known scanning tool name."},
+ {name:"User-agent probing",re:/curl\/|wget\/|sqlmap|nikto|python-requests/i,level:"Medium",desc:"Requests from command-line or scanning tools instead of a normal browser."},
+ {name:"Rate-limit (429)",re:/ 429 |429 Too Many Requests/i,level:"Medium",desc:"Too many requests — the server said slow down (HTTP 429)."}
+];
+
+/* Cached DOM refs (v41–v50): looked up once, reused everywhere. */
+var el={};
+["log-input","file-input","file-name","input-status","format-note","guard-note",
+ "results-note","stats","st-total","st-errors","st-warnings","st-failed","st-ok","st-susp",
+ "duration-note","search-input","severity-filter","ip-search","pattern-rows","ip-rows",
+ "ip-detail","time-rows","hour-chart","matches","verdict-card","verdict-label",
+ "verdict-reasons","verdict-checklist","export-note","saved-rows","saved-summary",
+ "compare-note","compare-results","session-timer","opened-note","local-note",
+ "btn-export-txt","btn-export-csv","btn-export-matches","btn-export-html",
+ "btn-export-patterns","btn-copy-summary","btn-save","btn-compare","btn-theme",
+ "results-heading","footer-stamp"].forEach(function(id){el[id]=document.getElementById(id)});
+
+var lastResult=null;      /* latest full analysis */
+var currentSource="Pasted"; /* Sample A / Sample B / Pasted / Uploaded: <name> */
+var currentFormat="Plain text";
+var searchTerm="";
+var ipSearchTerm="";
+var severityFilter="All";
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function ipNote(ip){
+ if(/^(203\.0\.113|198\.51\.100|192\.0\.2)\./.test(ip))return "TEST-NET (demo)";
+ if(/^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)/.test(ip))return "Private range";
+ return "Seen in your log — check it is your own";
+}
+function debounce(fn,ms){var t=null;return function(){var a=arguments,c=this;clearTimeout(t);t=setTimeout(function(){fn.apply(c,a)},ms)}}
+
+/* ---- Multi-format detection (v61–v70) ---- */
+function detectFormat(rawLines){
+ var lines=rawLines.filter(function(l){return l.trim().length>0});
+ if(!lines.length)return {format:"Plain text",note:"",workLines:[]};
+ var jsonCount=0,jsonFields=0;
+ lines.forEach(function(l){
+  try{var o=JSON.parse(l);
+   if(o&&typeof o==="object"&&!Array.isArray(o)){jsonCount++;
+    if(o.level||o.severity||o.message||o.msg||o.ip||o.client_ip)jsonFields++;}
+  }catch(e){/* not JSON */}
+ });
+ if(lines.length&&jsonCount/lines.length>=0.8){
+  var work=lines.map(function(l){
+   var o;try{o=JSON.parse(l)}catch(e){o=null}
+   if(!o||typeof o!=="object")return {raw:l,text:l};
+   var parts=[];
+   if(o.timestamp||o.time||o.ts)parts.push(String(o.timestamp||o.time||o.ts));
+   var lvl=String(o.level||o.severity||"").toUpperCase();
+   if(lvl)parts.push(lvl);
+   var msg=o.message||o.msg||o.event||"";
+   if(msg)parts.push(String(msg));
+   var ip=o.ip||o.client_ip||o.remote_ip||o.source_ip||"";
+   if(ip)parts.push("from "+ip);
+   return {raw:l,text:parts.join(" ")||l};
+  });
+  return {format:"JSON lines",note:"Detected format: JSON lines — "+lines.length+" lines parsed; level, message and IP fields used where present.",workLines:work};
+ }
+ var commaCount=0;
+ lines.forEach(function(l){if(l.indexOf(",")!==-1)commaCount++});
+ if(lines.length&&commaCount/lines.length>=0.8){
+  return {format:"CSV rows",note:"Detected format: CSV rows — "+lines.length+" rows read as text; timestamps, levels and IPs read from the row text.",workLines:lines.map(function(l){return {raw:l,text:l}})};
+ }
+ return {format:"Plain text",note:"Detected format: plain text — "+lines.length+" lines.",workLines:lines.map(function(l){return {raw:l,text:l}})};
+}
+
+/* ---- Analysis core (v41–v50): chunked line processing ---- */
+function analyseChunked(workLines,onDone){
+ var acc={errors:0,warnings:0,failed:0,ok:0,ipCounts:{},ipFailed:{},hours:{},matches:[],patternCounts:{}};
+ PATTERNS.forEach(function(p){acc.patternCounts[p.name]=0});
+ var i=0;
+ function step(){
+  var end=Math.min(i+CHUNK,workLines.length);
+  for(;i<end;i++){
+   var line=workLines[i].text,low=line.toLowerCase();
+   if(/\berror\b/.test(low))acc.errors++;
+   if(/\bwarn\b/.test(low))acc.warnings++;
+   if(/failed login/i.test(line))acc.failed++;
+   if(/successful login/i.test(line))acc.ok++;
+   var ips=line.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g)||[];
+   ips.forEach(function(ip){
+    acc.ipCounts[ip]=(acc.ipCounts[ip]||0)+1;
+    if(/failed login/i.test(line))acc.ipFailed[ip]=(acc.ipFailed[ip]||0)+1;
+   });
+   var hm=line.match(/(\d{2}):\d{2}:\d{2}/);
+   if(hm){var h=hm[1]+":00";acc.hours[h]=acc.hours[h]||{total:0,errors:0};acc.hours[h].total++;if(/\berror\b/.test(low))acc.hours[h].errors++;}
+   var isSusp=false;
+   PATTERNS.forEach(function(p){
+    if(p.re&&p.re.test(line)){acc.patternCounts[p.name]++;isSusp=true;}
+   });
+   if(isSusp)acc.matches.push(workLines[i].raw);
+  }
+  if(i<workLines.length){
+   el["input-status"].textContent="Analysing… "+i.toLocaleString()+" of "+workLines.length.toLocaleString()+" lines.";
+   setTimeout(step,0);
+  }else{
+   /* computed pattern: brute-force burst */
+   var burst=0;Object.keys(acc.ipFailed).forEach(function(ip){if(acc.ipFailed[ip]>=5)burst++});
+   acc.patternCounts["Brute-force burst"]=burst;
+   if(burst>0)acc.matches=acc.matches; /* burst lines already matched as failed logins */
+   onDone(acc);
+  }
+ }
+ step();
+}
+
+/* ---- Verdict (v71–v80) ---- */
+function computeVerdict(patternResults,failed){
+ var score=0,high=0,med=0,low=0;
+ patternResults.forEach(function(p){
+  if(p.level==="High"){score+=p.count*3;high+=p.count}
+  else if(p.level==="Medium"){score+=p.count*2;med+=p.count}
+  else{score+=p.count;low+=p.count}
+ });
+ var label,cls;
+ if(score===0){label="Low";cls="v-low"}
+ else if(score<=9){label="Guarded";cls="v-guarded"}
+ else if(score<=29){label="Elevated";cls="v-elevated"}
+ else{label="High";cls="v-high"}
+ var reasons=[];
+ if(high)reasons.push(high+" high-level pattern match"+(high===1?"":"es"));
+ if(med)reasons.push(med+" medium-level pattern match"+(med===1?"":"es"));
+ if(low)reasons.push(low+" low-level pattern match"+(low===1?"":"es"));
+ if(failed)reasons.push(failed+" failed login"+(failed===1?"":"s"));
+ if(!reasons.length)reasons.push("No suspicious patterns and no failed logins were found in the lines analysed.");
+ var checklist=["Read the matching lines in section 7 in context before deciding anything.",
+  "Check the timeline in section 6 for the busiest hour.",
+  "Compare this analysis with a saved one from an earlier, quieter day (section 8)."];
+ var byName={};patternResults.forEach(function(p){byName[p.name]=p.count});
+ if(byName["Brute-force burst"])checklist.unshift("Open the per-IP detail for the address with the most failed logins (section 5).");
+ if(byName["Directory traversal"])checklist.unshift("Read the matching lines that contain ../ and see which paths were requested.");
+ if(byName["Rate-limit (429)"])checklist.unshift("Note which address hit the 429 rate limit, and how often.");
+ return {label:label,cls:cls,score:score,reasons:reasons,checklist:checklist};
+}
+
+/* ---- Analyse (orchestration) ---- */
+function analyse(){
+ var text=el["log-input"].value||"";
+ if(!text.trim()){
+  el["input-status"].textContent="Nothing to analyse — paste a log, upload a file, or load a sample log.";
+  el["results-note"].textContent="No log analysed yet.";
+  return Promise.resolve(null);
+ }
+ var truncated=false;
+ if(text.length>MAX_CHARS){text=text.slice(0,MAX_CHARS);truncated=true}
+ var rawLines=text.split(/\r?\n/).filter(function(l){return l.trim().length>0});
+ var guardMsg="";
+ if(truncated)guardMsg="That paste was very large ("+el["log-input"].value.length.toLocaleString()+" characters). Only the first "+MAX_CHARS.toLocaleString()+" characters were analysed, so the counts below cover that part only.";
+ var limited=false;
+ if(rawLines.length>MAX_LINES){rawLines=rawLines.slice(0,MAX_LINES);limited=true;
+  guardMsg+=(guardMsg?" ":"")+"That log had more than "+MAX_LINES.toLocaleString()+" lines. Only the first "+MAX_LINES.toLocaleString()+" lines were analysed, in chunks, so the page did not freeze.";}
+ el["guard-note"].textContent=guardMsg;
+ var detected=detectFormat(rawLines);
+ currentFormat=detected.format;
+ el["format-note"].textContent=detected.note;
+ var t0=(typeof performance!=="undefined"&&performance.now)?performance.now():Date.now();
+ return new Promise(function(resolve){
+  analyseChunked(detected.workLines,function(acc){
+   var t1=(typeof performance!=="undefined"&&performance.now)?performance.now():Date.now();
+   var patternResults=PATTERNS.map(function(p){
+    return {name:p.name,desc:p.desc,level:p.level,count:acc.patternCounts[p.name]||0};
+   });
+   var suspicious=0;patternResults.forEach(function(p){suspicious+=p.count});
+   var verdict=computeVerdict(patternResults,acc.failed);
+   lastResult={total:rawLines.length,errors:acc.errors,warnings:acc.warnings,
+    failed:acc.failed,ok:acc.ok,suspicious:suspicious,patterns:patternResults,
+    ips:acc.ipCounts,ipFailed:acc.ipFailed,hours:acc.hours,matches:acc.matches.slice(0,50),
+    allMatches:acc.matches,format:detected.format,source:currentSource,
+    verdict:verdict,durationMs:Math.round(t1-t0),date:new Date().toISOString()};
+   renderAll(lastResult);
+   el["duration-note"].textContent="Analysis took "+lastResult.durationMs+" ms ("+rawLines.length.toLocaleString()+" lines, "+detected.format.toLowerCase()+").";
+   el["results-note"].textContent="Analysed "+rawLines.length.toLocaleString()+" lines locally in your browser ("+detected.format.toLowerCase()+"). Nothing was sent anywhere.";
+   el["input-status"].textContent="Analysed "+rawLines.length.toLocaleString()+" lines.";
+   setButtons(true);
+   el["results-heading"].focus();
+   resolve(lastResult);
+  });
+ });
+}
+
+/* ---- Rendering (DocumentFragment renders, v41–v50) ---- */
+function renderAll(r){
+ el["st-total"].textContent=r.total;el["st-errors"].textContent=r.errors;
+ el["st-warnings"].textContent=r.warnings;el["st-failed"].textContent=r.failed;
+ el["st-ok"].textContent=r.ok;el["st-susp"].textContent=r.suspicious;
+ el["stats"].hidden=false;
+ /* verdict */
+ el["verdict-card"].hidden=false;
+ el["verdict-label"].textContent=r.verdict.label+" risk";
+ el["verdict-label"].className="verdict-label "+r.verdict.cls;
+ el["verdict-reasons"].textContent="Why: "+r.verdict.reasons.join("; ")+".";
+ var cf=document.createDocumentFragment();
+ r.verdict.checklist.forEach(function(c){var li=document.createElement("li");li.textContent=c;cf.appendChild(li)});
+ el["verdict-checklist"].innerHTML="";el["verdict-checklist"].appendChild(cf);
+ renderPatterns(r);
+ renderIps(r);
+ renderTimeline(r);
+ renderMatches(r);
+ el["ip-detail"].innerHTML="";
+}
+function renderPatterns(r){
+ var frag=document.createDocumentFragment();
+ var shown=0;
+ r.patterns.forEach(function(p){
+  if(severityFilter!=="All"&&p.level!==severityFilter)return;
+  shown++;
+  var tr=document.createElement("tr");
+  var cls=p.level==="High"?"p-high":(p.level==="Medium"?"p-med":"p-low");
+  var td1=document.createElement("td");td1.textContent=p.name;
+  var td2=document.createElement("td");td2.textContent=p.desc;
+  var td3=document.createElement("td");td3.textContent=String(p.count);
+  var td4=document.createElement("td");
+  var pill=document.createElement("span");pill.className="pill "+cls;pill.textContent=p.level;td4.appendChild(pill);
+  tr.appendChild(td1);tr.appendChild(td2);tr.appendChild(td3);tr.appendChild(td4);
+  frag.appendChild(tr);
+ });
+ el["pattern-rows"].innerHTML="";
+ if(!shown){var tr=document.createElement("tr");var td=document.createElement("td");td.colSpan=4;td.className="muted";td.textContent="No "+severityFilter+" patterns in this analysis.";tr.appendChild(td);frag.appendChild(tr);}
+ el["pattern-rows"].appendChild(frag);
+}
+function sortedIps(r){
+ return Object.keys(r.ips).sort(function(a,b){return r.ips[b]-r.ips[a]});
+}
+function renderIps(r){
+ var frag=document.createDocumentFragment();
+ var shown=0;
+ sortedIps(r).slice(0,10).forEach(function(ip){
+  if(ipSearchTerm&&ip.indexOf(ipSearchTerm)===-1)return;
+  shown++;
+  var tr=document.createElement("tr");
+  var td1=document.createElement("td");
+  var btn=document.createElement("button");btn.type="button";btn.className="ip-btn";btn.textContent=ip;
+  btn.setAttribute("aria-label","Show detail for IP "+ip);
+  btn.addEventListener("click",function(){showIpDetail(ip)});
+  td1.appendChild(btn);
+  var td2=document.createElement("td");td2.textContent=String(r.ips[ip]);
+  var td3=document.createElement("td");td3.textContent=ipNote(ip);
+  tr.appendChild(td1);tr.appendChild(td2);tr.appendChild(td3);
+  frag.appendChild(tr);
+ });
+ el["ip-rows"].innerHTML="";
+ if(!shown){var tr=document.createElement("tr");var td=document.createElement("td");td.colSpan=3;td.className="muted";td.textContent=ipSearchTerm?"No IP addresses match that search.":"No IP addresses found in this log.";tr.appendChild(td);frag.appendChild(tr);}
+ el["ip-rows"].appendChild(frag);
+}
+function showIpDetail(ip){
+ if(!lastResult)return;
+ var r=lastResult;
+ var lines=r.allMatches.filter(function(l){return l.indexOf(ip)!==-1});
+ var total=r.ips[ip]||0,failed=r.ipFailed[ip]||0;
+ var pats=[];
+ /* count pattern hits on this IP's lines */
+ var rawLines=(el["log-input"].value||"").split(/\r?\n/);
+ var ipLines=rawLines.filter(function(l){return l.indexOf(ip)!==-1});
+ var errCount=0;ipLines.forEach(function(l){if(/\berror\b/i.test(l))errCount++});
+ var patHits={};
+ PATTERNS.forEach(function(p){if(p.re){var c=0;ipLines.forEach(function(l){if(p.re.test(l))c++});if(c)patHits[p.name]=c}});
+ var html="<h3>Detail: "+esc(ip)+" ("+esc(ipNote(ip))+")</h3>"
+  +"<p class='small'>Seen "+total+" time"+(total===1?"":"s")+" · "+failed+" failed login"+(failed===1?"":"s")+" · "+errCount+" error line"+(errCount===1?"":"s")+".</p>";
+ var keys=Object.keys(patHits);
+ html+=keys.length?"<p class='small'>Patterns on this address: "+keys.map(function(k){return esc(k)+" ×"+patHits[k]}).join(", ")+".</p>":"<p class='small'>No named pattern matched this address's lines.</p>";
+ html+=ipLines.length?"<pre>"+esc(ipLines.slice(0,20).join("\n"))+"</pre>":"<p class='small muted'>No lines found for this address.</p>";
+ el["ip-detail"].innerHTML=html;
+}
+function renderTimeline(r){
+ var hrs=Object.keys(r.hours).sort();
+ var frag=document.createDocumentFragment();
+ hrs.forEach(function(h){
+  var tr=document.createElement("tr");
+  var td1=document.createElement("td");td1.textContent=h;
+  var td2=document.createElement("td");td2.textContent=String(r.hours[h].total);
+  var td3=document.createElement("td");td3.textContent=String(r.hours[h].errors);
+  tr.appendChild(td1);tr.appendChild(td2);tr.appendChild(td3);frag.appendChild(tr);
+ });
+ el["time-rows"].innerHTML="";
+ if(!hrs.length){var tr=document.createElement("tr");var td=document.createElement("td");td.colSpan=3;td.className="muted";td.textContent="No timestamps found in this log.";tr.appendChild(td);frag.appendChild(tr);}
+ el["time-rows"].appendChild(frag);
+ /* bar chart (v11–v20): original CSS bars, no libraries */
+ var max=0;hrs.forEach(function(h){if(r.hours[h].total>max)max=r.hours[h].total});
+ var cf=document.createDocumentFragment();
+ hrs.forEach(function(h){
+  var row=document.createElement("div");row.className="chart-row";
+  var lab=document.createElement("span");lab.textContent=h;
+  var bar=document.createElement("div");bar.className="chart-bar";bar.style.width=(max?Math.max(2,Math.round(r.hours[h].total/max*100)):0)+"%";
+  bar.setAttribute("role","img");bar.setAttribute("aria-label",h+" — "+r.hours[h].total+" lines, "+r.hours[h].errors+" errors");
+  if(r.hours[h].errors>0)bar.classList.add("err");
+  var val=document.createElement("span");val.textContent=String(r.hours[h].total);
+  row.appendChild(lab);row.appendChild(bar);row.appendChild(val);cf.appendChild(row);
+ });
+ el["hour-chart"].innerHTML="";
+ if(!hrs.length){var p=document.createElement("p");p.className="muted small";p.textContent="No timestamps found — no chart to draw.";cf.appendChild(p);}
+ el["hour-chart"].appendChild(cf);
+}
+function filteredMatches(){
+ if(!lastResult)return [];
+ if(!searchTerm)return lastResult.allMatches;
+ var q=searchTerm.toLowerCase();
+ return lastResult.allMatches.filter(function(l){return l.toLowerCase().indexOf(q)!==-1});
+}
+function renderMatches(r){
+ var list=filteredMatches();
+ el["matches"].textContent=list.length?list.slice(0,50).join("\n"):(searchTerm?"No matching lines contain “"+searchTerm+"”.":"No matching lines found.");
+}
+function setButtons(on){
+ ["btn-export-txt","btn-export-csv","btn-export-matches","btn-export-html","btn-export-patterns","btn-copy-summary","btn-save"].forEach(function(id){el[id].disabled=!on});
+}
+
+/* ---- Exports (v51–v60) + copy summary ---- */
+function download(name,content,type){
+ var blob=new Blob([content],{type:type});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},100);
+}
+function summaryText(){
+ if(!lastResult)return "";
+ var r=lastResult;
+ var out=["Xgo Local Log Reader v"+VERSION+" — demo summary — local only",
+  "Source: "+r.source+" · Format: "+r.format+" · Date: "+r.date,
+  "Verdict: "+r.verdict.label+" risk ("+r.verdict.reasons.join("; ")+")",
+  "Total lines: "+r.total,"Errors: "+r.errors,"Warnings: "+r.warnings,
+  "Failed logins: "+r.failed,"Successful logins: "+r.ok,"Suspicious lines: "+r.suspicious,"",
+  "Patterns:"];
+ r.patterns.forEach(function(p){out.push("- "+p.name+": "+p.count+" ("+p.level+")")});
+ out.push("","A pattern match is not proof of an attack.");
+ return out.join("\n");
+}
+function exportTxt(){if(!lastResult)return;
+ var r=lastResult;
+ var out=["Xgo Local Log Reader v"+VERSION+" — demo export — local only",
+  "Total lines: "+r.total,"Errors: "+r.errors,"Warnings: "+r.warnings,
+  "Failed logins: "+r.failed,"Successful logins: "+r.ok,"Suspicious lines: "+r.suspicious,
+  "Verdict: "+r.verdict.label+" risk","","Patterns:"];
+ r.patterns.forEach(function(p){out.push("- "+p.name+": "+p.count+" ("+p.level+")")});
+ out.push("","Top IPs:");
+ Object.keys(r.ips).forEach(function(ip){out.push("- "+ip+": "+r.ips[ip])});
+ out.push("","Matching lines:");r.matches.forEach(function(m){out.push(m)});
+ download("xgo-local-log-reader-results-v"+VERSION+".txt",out.join("\n"),"text/plain");
+ el["export-note"].textContent="Exported locally — nothing sent anywhere.";
+}
+function exportCsv(){if(!lastResult)return;var r=lastResult;
+ var rows=[["metric","value"],["total_lines",r.total],["errors",r.errors],["warnings",r.warnings],
+  ["failed_logins",r.failed],["successful_logins",r.ok],["suspicious_lines",r.suspicious],
+  ["verdict",r.verdict.label]];
+ r.patterns.forEach(function(p){rows.push(["pattern_"+p.name.replace(/\W+/g,"_").toLowerCase(),p.count])});
+ download("xgo-local-log-reader-results-v"+VERSION+".csv",rows.map(function(x){return x.join(",")}).join("\n"),"text/csv");
+ el["export-note"].textContent="Exported locally — nothing sent anywhere.";
+}
+function exportMatches(){if(!lastResult)return;
+ var list=filteredMatches();
+ var head=["Xgo Local Log Reader v"+VERSION+" — matching lines — local only",
+  "Source: "+lastResult.source+" · Format: "+lastResult.format,
+  searchTerm?("Search filter: “"+searchTerm+"”"):"No search filter",
+  "Lines: "+list.length,""];
+ download("xgo-local-log-reader-matching-lines-v"+VERSION+".txt",head.join("\n")+list.join("\n"),"text/plain");
+ el["export-note"].textContent="Matching lines exported locally — nothing sent anywhere.";
+}
+function exportHtml(){if(!lastResult)return;var r=lastResult;
+ var rows=r.patterns.map(function(p){return "<tr><td>"+esc(p.name)+"</td><td>"+esc(p.desc)+"</td><td>"+p.count+"</td><td>"+p.level+"</td></tr>"}).join("");
+ var ipRows=sortedIps(r).slice(0,10).map(function(ip){return "<tr><td>"+esc(ip)+"</td><td>"+r.ips[ip]+"</td><td>"+esc(ipNote(ip))+"</td></tr>"}).join("");
+ var html="<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Xgo Local Log Reader v"+VERSION+" — report</title>\n<style>body{font-family:system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#16202b}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid #ccc}h1{font-size:24px}pre{white-space:pre-wrap;background:#f4f6f8;padding:12px;border-radius:8px}</style>\n</head>\n<body>\n"
+  +"<h1>Xgo Local Log Reader v"+VERSION+" — report</h1>\n"
+  +"<p>Demo data only — local only. Created in your browser; nothing was sent anywhere. A pattern match is not proof of an attack.</p>\n"
+  +"<p>Source: "+esc(r.source)+" · Format: "+esc(r.format)+" · Date: "+esc(r.date)+"</p>\n"
+  +"<h2>Verdict: "+esc(r.verdict.label)+" risk</h2>\n<p>"+esc(r.verdict.reasons.join("; "))+".</p>\n"
+  +"<h2>Counts</h2>\n<p>Total lines: "+r.total+" · Errors: "+r.errors+" · Warnings: "+r.warnings+" · Failed logins: "+r.failed+" · Successful logins: "+r.ok+" · Suspicious lines: "+r.suspicious+"</p>\n"
+  +"<h2>Patterns</h2>\n<table><tr><th>Pattern</th><th>What it looks for</th><th>Matches</th><th>Level</th></tr>"+rows+"</table>\n"
+  +"<h2>Top IPs</h2>\n<table><tr><th>IP</th><th>Times seen</th><th>Note</th></tr>"+ipRows+"</table>\n"
+  +"<h2>Matching lines</h2>\n<pre>"+esc(r.matches.join("\n"))+"</pre>\n"
+  +"<p>Xgo Local Log Reader v"+VERSION+" — demo only, local only.</p>\n</body>\n</html>";
+ download("xgo-local-log-reader-report-v"+VERSION+".html",html,"text/html");
+ el["export-note"].textContent="Full report exported locally — nothing sent anywhere.";
+}
+function exportPatterns(){if(!lastResult)return;var r=lastResult;
+ var rows=[["pattern","description","level","matches"]];
+ r.patterns.forEach(function(p){rows.push([p.name,'"'+p.desc.replace(/"/g,'""')+'"',p.level,p.count])});
+ download("xgo-local-log-reader-patterns-v"+VERSION+".csv",rows.map(function(x){return x.join(",")}).join("\n"),"text/csv");
+ el["export-note"].textContent="Patterns exported locally — nothing sent anywhere.";
+}
+function copySummary(){
+ var text=summaryText();if(!text)return;
+ function done(ok){el["export-note"].textContent=ok?"Summary copied to clipboard.":"Copy is not available in this browser — use an export button instead."}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(text).then(function(){done(true)},function(){fallbackCopy(text,done)});
+ }else fallbackCopy(text,done);
+}
+function fallbackCopy(text,done){
+ try{
+  var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  var ok=false;
+  if(document.execCommand){ok=document.execCommand("copy")}
+  ta.remove();done(!!ok);
+ }catch(e){done(false)}
+}
+
+/* ---- Saved analyses (v21–v30): localStorage only ---- */
+function loadSaved(){
+ try{var raw=localStorage.getItem(STORE_KEY);return raw?JSON.parse(raw):[]}catch(e){return[]}
+}
+function storeSaved(list){
+ try{localStorage.setItem(STORE_KEY,JSON.stringify(list))}catch(e){el["compare-note"].textContent="Could not save in this browser (local storage unavailable)."}
+}
+function saveCurrent(){
+ if(!lastResult)return;
+ var r=lastResult;
+ var list=loadSaved();
+ list.unshift({id:"a"+Date.now(),date:r.date,source:r.source,format:r.format,
+  total:r.total,errors:r.errors,warnings:r.warnings,failed:r.failed,ok:r.ok,
+  suspicious:r.suspicious,verdict:r.verdict.label,
+  patterns:r.patterns.map(function(p){return {name:p.name,desc:p.desc,level:p.level,count:p.count}})});
+ if(list.length>20)list=list.slice(0,20);
+ storeSaved(list);renderSaved();
+ el["export-note"].textContent="Analysis saved locally in this browser.";
+}
+function renderSaved(){
+ var list=loadSaved();
+ var samples=0,pasted=0;
+ list.forEach(function(s){if(/^Sample/.test(s.source))samples++;else pasted++});
+ el["saved-summary"].textContent=list.length
+  ?list.length+" saved — "+samples+" from sample logs, "+pasted+" pasted or uploaded. History is local only."
+  :"No saved analyses yet.";
+ var frag=document.createDocumentFragment();
+ list.forEach(function(s){
+  var tr=document.createElement("tr");
+  var tdC=document.createElement("td");
+  var cb=document.createElement("input");cb.type="checkbox";cb.className="compare-check";cb.value=s.id;
+  cb.setAttribute("aria-label","Select analysis from "+s.date+" to compare");
+  cb.addEventListener("change",updateCompareButton);
+  tdC.appendChild(cb);
+  var tdD=document.createElement("td");tdD.textContent=new Date(s.date).toLocaleString();
+  var tdS=document.createElement("td");tdS.textContent=s.source;
+  var tdT=document.createElement("td");tdT.textContent=String(s.total);
+  var tdE=document.createElement("td");tdE.textContent=String(s.errors);
+  var tdF=document.createElement("td");tdF.textContent=String(s.failed);
+  var tdV=document.createElement("td");tdV.textContent=s.verdict;
+  var tdA=document.createElement("td");
+  var loadBtn=document.createElement("button");loadBtn.type="button";loadBtn.className="btn ghost small";loadBtn.textContent="Load";
+  loadBtn.addEventListener("click",function(){loadSavedIntoView(s)});
+  var delBtn=document.createElement("button");delBtn.type="button";delBtn.className="btn warn small";delBtn.textContent="Delete";
+  delBtn.style.marginLeft="6px";
+  delBtn.addEventListener("click",function(){deleteSaved(s.id)});
+  tdA.appendChild(loadBtn);tdA.appendChild(delBtn);
+  [tdC,tdD,tdS,tdT,tdE,tdF,tdV,tdA].forEach(function(td){tr.appendChild(td)});
+  frag.appendChild(tr);
+ });
+ el["saved-rows"].innerHTML="";
+ if(!list.length){var tr=document.createElement("tr");var td=document.createElement("td");td.colSpan=8;td.className="muted";td.textContent="No saved analyses yet.";tr.appendChild(td);frag.appendChild(tr);}
+ el["saved-rows"].appendChild(frag);
+ updateCompareButton();
+}
+function deleteSaved(id){
+ storeSaved(loadSaved().filter(function(s){return s.id!==id}));renderSaved();
+}
+function loadSavedIntoView(s){
+ /* Saved analyses keep totals, patterns and verdict only — lines are not stored. */
+ el["st-total"].textContent=s.total;el["st-errors"].textContent=s.errors;
+ el["st-warnings"].textContent=s.warnings;el["st-failed"].textContent=s.failed;
+ el["st-ok"].textContent=s.ok;el["st-susp"].textContent=s.suspicious;
+ el["stats"].hidden=false;
+ el["verdict-card"].hidden=false;
+ el["verdict-label"].textContent=s.verdict+" risk";
+ el["verdict-label"].className="verdict-label "+("Low"===s.verdict?"v-low":s.verdict==="Guarded"?"v-guarded":s.verdict==="Elevated"?"v-elevated":"v-high");
+ el["verdict-reasons"].textContent="Saved analysis from "+new Date(s.date).toLocaleString()+" ("+s.source+"). Reasons were not stored with this copy.";
+ el["verdict-checklist"].innerHTML="<li>Saved analyses keep totals, patterns and verdict only — the log lines themselves are not stored.</li>";
+ var fake={patterns:s.patterns};
+ renderPatterns(fake);
+ el["ip-rows"].innerHTML="<tr><td colspan='3' class='muted'>Not stored with this saved analysis.</td></tr>";
+ el["time-rows"].innerHTML="<tr><td colspan='3' class='muted'>Not stored with this saved analysis.</td></tr>";
+ el["hour-chart"].innerHTML="";
+ el["matches"].textContent="Not stored with this saved analysis.";
+ el["ip-detail"].innerHTML="";
+ el["results-note"].textContent="Loaded a saved analysis from "+new Date(s.date).toLocaleString()+" ("+s.source+"). Totals and patterns only — lines are not stored.";
+ el["duration-note"].textContent="";
+ el["results-heading"].focus();
+}
+function selectedCompareIds(){
+ var ids=[];
+ Array.prototype.forEach.call(document.querySelectorAll(".compare-check"),function(cb){if(cb.checked)ids.push(cb.value)});
+ return ids;
+}
+function updateCompareButton(){
+ el["btn-compare"].disabled=selectedCompareIds().length!==2;
+}
+function compareSelected(){
+ var ids=selectedCompareIds();
+ if(ids.length!==2){el["compare-note"].textContent="Tick exactly two saved analyses to compare.";return}
+ var list=loadSaved();
+ var a=list.filter(function(s){return s.id===ids[0]})[0];
+ var b=list.filter(function(s){return s.id===ids[1]})[0];
+ if(!a||!b){el["compare-note"].textContent="One of the selected analyses could not be found.";return}
+ function row(label,fa,fb){return "<tr><td>"+esc(label)+"</td><td>"+fa+"</td><td>"+fb+"</td></tr>"}
+ var patNames={};a.patterns.forEach(function(p){patNames[p.name]=1});b.patterns.forEach(function(p){patNames[p.name]=1});
+ var patRows=Object.keys(patNames).map(function(n){
+  var pa=(a.patterns.filter(function(p){return p.name===n})[0]||{count:0}).count;
+  var pb=(b.patterns.filter(function(p){return p.name===n})[0]||{count:0}).count;
+  return row(n+" (matches)",pa,pb);
+ }).join("");
+ el["compare-results"].innerHTML="<h3>Comparison</h3>"
+  +"<div class='table-wrap'><table><thead><tr><th>Metric</th><th>"+esc(new Date(a.date).toLocaleString())+" — "+esc(a.source)+"</th><th>"+esc(new Date(b.date).toLocaleString())+" — "+esc(b.source)+"</th></tr></thead><tbody>"
+  +row("Total lines",a.total,b.total)+row("Errors",a.errors,b.errors)+row("Warnings",a.warnings,b.warnings)
+  +row("Failed logins",a.failed,b.failed)+row("Successful logins",a.ok,b.ok)
+  +row("Suspicious lines",a.suspicious,b.suspicious)+row("Verdict",esc(a.verdict),esc(b.verdict))
+  +patRows+"</tbody></table></div>";
+ el["compare-note"].textContent="Compared two saved analyses side by side.";
+}
+
+/* ---- Dark mode (v2–v10, saved locally) ---- */
+function applyTheme(theme){
+ document.documentElement.setAttribute("data-theme",theme);
+ el["btn-theme"].textContent=theme==="dark"?"Light mode":"Dark mode";
+ el["btn-theme"].setAttribute("aria-pressed",theme==="dark"?"true":"false");
+ try{localStorage.setItem(THEME_KEY,theme)}catch(e){/* storage unavailable */}
+}
+function toggleTheme(){
+ var cur=document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light";
+ applyTheme(cur==="dark"?"light":"dark");
+}
+
+/* ---- Session timer (v21–v30): pauses while the tab is hidden ---- */
+var sessionSeconds=0,sessionTimerId=null;
+function fmtClock(s){function p(n){return (n<10?"0":"")+n}return p(Math.floor(s/3600))+":"+p(Math.floor(s/60)%60)+":"+p(s%60)}
+function startSessionTimer(){
+ if(sessionTimerId)return;
+ sessionTimerId=setInterval(function(){sessionSeconds++;el["session-timer"].textContent=fmtClock(sessionSeconds)},1000);
+}
+function stopSessionTimer(){if(sessionTimerId){clearInterval(sessionTimerId);sessionTimerId=null}}
+document.addEventListener("visibilitychange",function(){
+ if(document.hidden)stopSessionTimer();else startSessionTimer();
+});
+
+/* ---- Sample loading, clear, file input ---- */
+function loadSample(which){
+ var isB=which==="B";
+ el["log-input"].value=isB?SAMPLE_B:SAMPLE;
+ currentSource=isB?"Sample B (60 lines)":"Sample A (15 lines)";
+ el["input-status"].textContent=(isB?"Larger sample log":"Sample log")+" loaded — invented demo data only (TEST-NET / private IPs).";
+ el["file-name"].textContent="";
+ analyse();
+}
+function clearAll(){
+ el["log-input"].value="";el["file-input"].value="";el["file-name"].textContent="";
+ el["input-status"].textContent="Cleared.";
+ el["format-note"].textContent="";el["guard-note"].textContent="";
+ el["results-note"].textContent="Analyse a log to see results here.";
+ el["stats"].hidden=true;el["verdict-card"].hidden=true;lastResult=null;
+ el["pattern-rows"].innerHTML="<tr><td colspan='4' class='muted'>No analysis yet.</td></tr>";
+ el["ip-rows"].innerHTML="<tr><td colspan='3' class='muted'>No analysis yet.</td></tr>";
+ el["time-rows"].innerHTML="<tr><td colspan='3' class='muted'>No analysis yet.</td></tr>";
+ el["hour-chart"].innerHTML="";el["ip-detail"].innerHTML="";el["compare-results"].innerHTML="";
+ el["matches"].textContent="No analysis yet.";
+ el["duration-note"].textContent="";el["export-note"].textContent="";el["compare-note"].textContent="";
+ el["search-input"].value="";el["ip-search"].value="";searchTerm="";ipSearchTerm="";
+ el["severity-filter"].value="All";severityFilter="All";
+ setButtons(false);
+}
+
+/* ---- Wiring ---- */
+function on(id,ev,fn){var n=document.getElementById(id);if(n)n.addEventListener(ev,fn)}
+on("btn-analyse","click",analyse);on("btn-analyse2","click",analyse);
+on("btn-sample","click",function(){loadSample("A")});
+on("btn-sample2","click",function(){loadSample("A")});
+on("btn-sample-b","click",function(){loadSample("B")});
+on("btn-sample-b2","click",function(){loadSample("B")});
+on("btn-clear","click",clearAll);on("btn-reset","click",clearAll);
+on("btn-export-txt","click",exportTxt);on("btn-export-csv","click",exportCsv);
+on("btn-export-matches","click",exportMatches);on("btn-export-html","click",exportHtml);
+on("btn-export-patterns","click",exportPatterns);
+on("btn-copy-summary","click",copySummary);
+on("btn-save","click",saveCurrent);
+on("btn-compare","click",compareSelected);
+on("btn-theme","click",toggleTheme);
+el["log-input"].addEventListener("keydown",function(e){
+ if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();analyse()}
+});
+/* Debounced search (v41–v50) */
+el["search-input"].addEventListener("input",debounce(function(){
+ searchTerm=el["search-input"].value.trim();if(lastResult)renderMatches(lastResult);
+},200));
+el["ip-search"].addEventListener("input",debounce(function(){
+ ipSearchTerm=el["ip-search"].value.trim();if(lastResult)renderIps(lastResult);
+},200));
+el["severity-filter"].addEventListener("change",function(){
+ severityFilter=el["severity-filter"].value;if(lastResult)renderPatterns(lastResult);
+});
+el["file-input"].addEventListener("change",function(e){
+ var f=e.target.files&&e.target.files[0];if(!f)return;
+ if(f.size>MAX_FILE_BYTES){
+  el["file-name"].textContent="That file is "+(f.size/1048576).toFixed(1)+" MB — over the 10 MB limit for this demo tool. Try a smaller slice of the log.";
+  el["file-input"].value="";return;
+ }
+ el["file-name"].textContent="Reading "+f.name+" locally…";
+ var reader=new FileReader();
+ reader.onload=function(){
+  el["log-input"].value=String(reader.result||"");
+  currentSource="Uploaded: "+f.name;
+  el["file-name"].textContent="Loaded "+f.name+" ("+f.size+" bytes) — local only.";
+  analyse();
+ };
+ reader.onerror=function(){el["file-name"].textContent="Could not read that file in your browser."};
+ reader.readAsText(f);
+});
+
+/* ---- Init ---- */
+(function init(){
+ var savedTheme="light";
+ try{savedTheme=localStorage.getItem(THEME_KEY)||"light"}catch(e){}
+ if(savedTheme==="dark")applyTheme("dark");else applyTheme("light");
+ if(typeof location!=="undefined"&&location.protocol==="file:"){
+  el["opened-note"].textContent="Opened as a local file (file://) — no network connection was made.";
+  el["local-note"].textContent="Opened locally as a file — this page runs in your browser only, with no network connection.";
+ }
+ el["footer-stamp"].textContent="Xgo Local Log Reader v"+VERSION;
+ renderSaved();
+ startSessionTimer();
+})();
+
+/* Test hook for the jsdom suite (not a user feature). */
+window.__xgoLogReader={
+ version:VERSION,analyse:analyse,loadSample:loadSample,clearAll:clearAll,
+ getLastResult:function(){return lastResult},
+ getSaved:loadSaved,saveCurrent:saveCurrent,computeVerdict:computeVerdict,
+ detectFormat:detectFormat,SAMPLE_A:SAMPLE,SAMPLE_B:SAMPLE_B,
+ getSearchTerm:function(){return searchTerm}
+};
+})();
+</script>
+</body>
+</html>
